@@ -130,6 +130,14 @@
 
                 <a href="{{ route('admin.dashboard') }}">Admin</a>
 
+                <a href="{{ route('admin.categories.index') }}">
+                    Kategori
+                </a>
+
+                <a href="{{ route('admin.products.index') }}">
+                    Kelola Produk
+                </a>
+
             @endif
 
             <form method="POST" action="{{ route('logout') }}">

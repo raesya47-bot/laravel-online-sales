@@ -1,12 +1,15 @@
+
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama sementara sampai milestone M1.
+// Halaman utama.
 Route::view('/', 'shop.index')->name('shop.index');
 
-// Login dan register hanya untuk pengguna yang belum login.
+// Login dan register.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
@@ -21,15 +24,25 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 });
 
-// Logout hanya untuk pengguna yang sudah login.
+// Logout.
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Dashboard sementara untuk menguji akses admin pada M1.10.
+// Route khusus admin.
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
+
+        // Dashboard admin.
         Route::view('/', 'admin.dashboard')->name('dashboard');
+
+        // Master kategori.
+        Route::resource('categories', CategoryController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+
+        // Master produk.
+        Route::resource('products', ProductController::class)
+            ->except(['show']);
     });
