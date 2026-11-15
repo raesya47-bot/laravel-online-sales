@@ -126,9 +126,10 @@
                     <a href="{{ route('orders.index') }}">Pesanan</a>
                 @endif
 
+
             @else
 
-                <a href="{{ route('admin.dashboard') }}">Admin</a>
+                <a href="{{ route('admin.dashboard') }}">Dashboard</a>
 
                 <a href="{{ route('admin.categories.index') }}">
                     Kategori
@@ -138,7 +139,20 @@
                     Kelola Produk
                 </a>
 
+                <a href="{{ route('admin.stock.create') }}">
+                    Barang Masuk
+                </a>
+
+                <a href="{{ route('admin.stock.index') }}">
+                    Histori Stok
+                </a>
+
+                <a href="{{ route('admin.shipping.index') }}">
+                    Ekspedisi
+                </a>
+
             @endif
+
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
