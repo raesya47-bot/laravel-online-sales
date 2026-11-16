@@ -1,91 +1,130 @@
+
 @extends('layouts.app')
 
-@section('title', 'Toko Laravel')
+@section('title', 'Katalog Produk')
 
 @section('content')
-    <div class="card" style="margin-bottom:20px">
-        <h1>Toko Laravel</h1>
 
-        <p>
-            Selamat datang di aplikasi penjualan online.
-        </p>
+<h1>Katalog Produk</h1>
+<p class="muted">Temukan produk yang kamu butuhkan.</p>
 
-        <p>
-            Tahap M1 mencakup registrasi, login, logout,
-            dan pembatasan akses berdasarkan role.
-        </p>
-    </div>
+<div class="card" style="margin-bottom:20px">
+    <form method="GET" action="{{ route('shop.index') }}" class="row">
 
-    @auth
-        <div class="card" style="margin-bottom:20px">
-            <h2>Informasi Akun</h2>
+        <label style="flex:2;min-width:180px">
+            Cari Produk
+            <input class="input" type="text"
+                name="q"
+                value="{{ request('q') }}"
+                placeholder="Nama produk atau SKU">
+        </label>
 
-            <p>
-                Selamat datang, <strong>{{ auth()->user()->name }}</strong>!
+        <label style="flex:1;min-width:150px">
+            Kategori
+            <select name="category">
+                <option value="">Semua Kategori</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}"
+                        @selected(request('category') == $category->id)>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+        </label>
+
+        <label style="min-width:110px">
+            Harga Minimum
+            <input class="input" type="number"
+                name="min_price"
+                value="{{ request('min_price') }}"
+                min="0">
+        </label>
+
+        <label style="min-width:110px">
+            Harga Maksimum
+            <input class="input" type="number"
+                name="max_price"
+                value="{{ request('max_price') }}"
+                min="0">
+        </label>
+
+        <label style="min-width:140px">
+            Urutkan
+            <select name="sort">
+                <option value="" @selected(!request('sort'))>Terbaru</option>
+                <option value="price_asc" @selected(request('sort') == 'price_asc')>Harga Termurah</option>
+                <option value="price_desc" @selected(request('sort') == 'price_desc')>Harga Termahal</option>
+                <option value="name" @selected(request('sort') == 'name')>Nama Produk</option>
+            </select>
+        </label>
+
+        <label>
+            <input type="checkbox" name="ready" value="1"
+                @checked(request('ready'))>
+            Stok Tersedia
+        </label>
+
+        <button class="btn" type="submit">Filter Produk</button>
+
+        <a href="{{ route('shop.index') }}" class="btn btn-light">
+            Reset
+        </a>
+
+    </form>
+</div>
+
+<p class="muted">
+    Total produk ditemukan: {{ $products->total() }}
+</p>
+
+<div class="grid">
+
+    @forelse($products as $product)
+
+        <article class="card">
+
+            @if($product->image)
+                <img class="thumb"
+                    src="{{ asset('storage/'.$product->image) }}"
+                    alt="{{ $product->name }}">
+            @else
+                <div class="thumb"
+                    style="display:flex;align-items:center;justify-content:center">
+                    Gambar tidak tersedia
+                </div>
+            @endif
+
+            <h3>{{ $product->name }}</h3>
+
+            <div class="muted">
+                {{ $product->category?->name ?? 'Tanpa kategori' }}
+            </div>
+
+            <p class="price">
+                Rp{{ number_format($product->price, 0, ',', '.') }}
             </p>
 
-            <p>
-                <strong>Email:</strong>
-                {{ auth()->user()->email }}
-            </p>
+            <p>Stok: {{ $product->stock }}</p>
 
-            <p>
-                <strong>Role:</strong>
-                {{ auth()->user()->role }}
-            </p>
-        </div>
+            <a class="btn"
+                href="{{ route('shop.show', $product->slug) }}">
+                Lihat Detail
+            </a>
 
-        @if(auth()->user()->isAdmin())
-            <div class="card">
-                <h2>Administrator</h2>
+        </article>
 
-                <p>
-                    Kamu masuk menggunakan akun admin.
-                </p>
+    @empty
 
-                <a class="btn" href="{{ route('admin.dashboard') }}">
-                    Buka Dashboard Admin
-                </a>
-            </div>
-        @else
-            <div class="card" style="margin-bottom:20px">
-                <h2>Halaman Pelanggan</h2>
-
-                <p>
-                    Kamu berhasil masuk sebagai pelanggan.
-                    Fitur katalog produk akan dibuat pada milestone berikutnya.
-                </p>
-            </div>
-
-            <div class="card">
-                <h2>Pengujian M1.10</h2>
-
-                <p>
-                    Klik tombol berikut untuk menguji pembatasan akses.
-                    Akun pelanggan harus mendapatkan respons 403.
-                </p>
-
-                <a class="btn" href="{{ route('admin.dashboard') }}">
-                    Uji Akses Admin
-                </a>
-            </div>
-        @endif
-    @else
         <div class="card">
-            <h2>Silakan Masuk</h2>
-
-            <p>
-                Login menggunakan akun yang sudah terdaftar
-                atau buat akun pelanggan baru.
-            </p>
-
-            <a class="btn" href="{{ route('login') }}">
-                Login
-            </a>
-
-            <a class="btn btn-light" href="{{ route('register') }}">
-                Register
-            </a>
+            Tidak ada produk yang ditemukan.
         </div>
-    @endauth
+
+    @endforelse
+
+</div>
+
+<div style="margin-top:20px">
+    {{ $products->links() }}
+</div>
+
 @endsection
