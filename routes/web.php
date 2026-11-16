@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\ShippingServiceController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductCatalogController;
 
 // Halaman utama.
 Route::view('/', 'shop.index')->name('shop.index');
@@ -81,3 +82,8 @@ Route::prefix('admin')
         Route::delete('/shipping/{shippingService}', [ShippingServiceController::class, 'destroy'])
             ->name('shipping.destroy');
     });
+    Route::get('/', [ProductCatalogController::class, 'index'])
+    ->name('shop.index');
+
+Route::get('/produk/{product:slug}', [ProductCatalogController::class, 'show'])
+    ->name('shop.show');
