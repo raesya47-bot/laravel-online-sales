@@ -1,5 +1,4 @@
-
-@extends('layouts.app')
+@extends('layouts.app') 
 
 @section('title', $product->name)
 
@@ -38,7 +37,9 @@
 
             <h1>{{ $product->name }}</h1>
 
-            <p>{{ $product->description ?? 'Tidak ada deskripsi produk.' }}</p>
+            <p>
+                {{ $product->description ?? 'Tidak ada deskripsi produk.' }}
+            </p>
 
             <h2 class="price">
                 Rp{{ number_format($product->price, 0, ',', '.') }}
@@ -49,13 +50,54 @@
             </p>
 
             @if($product->stock > 0)
-                <span class="badge">Produk tersedia</span>
+
+                <p class="muted">Produk tersedia</p>
+
+                @auth
+                    @if(auth()->user()->role === 'customer')
+
+                        <form method="POST"
+                              action="{{ route('cart.store', $product) }}">
+
+                            @csrf
+
+                            <label>
+                                Jumlah Pembelian
+
+                                <input
+                                    class="input"
+                                    type="number"
+                                    name="quantity"
+                                    min="1"
+                                    max="{{ $product->stock }}"
+                                    value="1"
+                                    required>
+                            </label>
+
+                            <button class="btn" type="submit">
+                                Tambah ke Keranjang
+                            </button>
+
+                        </form>
+
+                    @endif
+                @else
+
+                    <p>
+                        <a href="{{ route('login') }}">Login</a>
+                        untuk menambahkan produk ke keranjang.
+                    </p>
+
+                @endauth
+
             @else
-                <span class="muted">Stok habis</span>
+
+                <p class="muted">Stok produk habis.</p>
+
             @endif
 
             <div style="margin-top:20px">
-                <a href="{{ route('shop.index') }}" class="btn">
+                <a href="{{ route('shop.index') }}" class="btn btn-light">
                     Lihat Produk Lain
                 </a>
             </div>

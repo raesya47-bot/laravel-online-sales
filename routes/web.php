@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -6,11 +5,16 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\ShippingServiceController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductCatalogController;
+use App\Http\Controllers\CartController;
+use Illuminate\Support\Facades\Route;
 
-// Halaman utama.
-Route::view('/', 'shop.index')->name('shop.index');
+// Halaman katalog dan detail produk.
+Route::get('/', [ProductCatalogController::class, 'index'])
+    ->name('shop.index');
+
+Route::get('/produk/{product:slug}', [ProductCatalogController::class, 'show'])
+    ->name('shop.show');
 
 // Login dan register.
 Route::middleware('guest')->group(function () {
@@ -31,6 +35,23 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// Route khusus customer.
+Route::middleware(['auth', 'role:customer'])->group(function () {
+
+    Route::get('/keranjang', [CartController::class, 'index'])
+        ->name('cart.index');
+
+    Route::post('/keranjang/{product}', [CartController::class, 'store'])
+        ->name('cart.store');
+
+    Route::patch('/keranjang/{product}', [CartController::class, 'update'])
+        ->name('cart.update');
+
+    Route::delete('/keranjang/{product}', [CartController::class, 'destroy'])
+        ->name('cart.destroy');
+
+});
 
 // Route khusus admin.
 Route::prefix('admin')
@@ -82,8 +103,3 @@ Route::prefix('admin')
         Route::delete('/shipping/{shippingService}', [ShippingServiceController::class, 'destroy'])
             ->name('shipping.destroy');
     });
-    Route::get('/', [ProductCatalogController::class, 'index'])
-    ->name('shop.index');
-
-Route::get('/produk/{product:slug}', [ProductCatalogController::class, 'show'])
-    ->name('shop.show');
