@@ -7,7 +7,10 @@ use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\ShippingServiceController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomerOrderController;
 use Illuminate\Support\Facades\Route;
+
 
 // Halaman katalog dan detail produk.
 Route::get('/', [ProductCatalogController::class, 'index'])
@@ -38,6 +41,19 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 // Route khusus customer.
 Route::middleware(['auth', 'role:customer'])->group(function () {
+        // Route checkout.
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->name('checkout.index');
+
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->name('checkout.store');
+
+    // Route riwayat dan detail pesanan.
+    Route::get('/pesanan', [CustomerOrderController::class, 'index'])
+        ->name('orders.index');
+
+    Route::get('/pesanan/{order}', [CustomerOrderController::class, 'show'])
+        ->name('orders.show');
 
     Route::get('/keranjang', [CartController::class, 'index'])
         ->name('cart.index');
