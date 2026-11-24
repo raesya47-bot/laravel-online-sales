@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/auth/login"
+method: POST
+order: 5000

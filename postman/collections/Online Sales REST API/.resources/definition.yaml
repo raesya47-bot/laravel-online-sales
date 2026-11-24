@@ -1,0 +1,15 @@
+$kind: collection
+variables:
+  base_url: ""
+  customer_token: ""
+  admin_token: ""
+  order_id: ""
+auth:
+  - id: 0b52dbd6-3bb2-462b-89bb-ee3c0966b039
+    type: noauth
+    name: No Auth
+  - id: 11aaa9c6-9991-4af3-b47d-fcb12fcb3196
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{admin_token}}"
